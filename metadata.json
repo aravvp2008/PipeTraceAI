@@ -1,0 +1,6 @@
+{
+  "name": "PipeTrace AI",
+  "description": "Smart water leak localization, hydraulic risk prediction, and blockage detection system with interactive 2D schematics and 3D pipeline inspection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
