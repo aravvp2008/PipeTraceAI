@@ -415,7 +415,7 @@ export default function App() {
       : moduleTabs.find((n) => n.id === activeTab)?.label ?? 'Project Tabs';
 
   return (
-    <div className="h-screen overflow-hidden flex glass-backdrop text-[#0F172A] dark:text-[#F1F5F9] relative">
+    <div className="h-[100dvh] overflow-hidden flex glass-backdrop text-[#0F172A] dark:text-[#F1F5F9] relative">
       <div className="pointer-events-none absolute inset-0 glass-grid-overlay" aria-hidden="true" />
 
       {/* Mobile Sidebar Backdrop */}
@@ -429,7 +429,7 @@ export default function App() {
 
       {/* SIDEWAYS NAVIGATION SIDEBAR */}
       <aside
-        className={`fixed lg:static top-0 left-0 z-50 h-screen w-60 shrink-0 glass-sidebar border-r flex flex-col justify-between transition-transform duration-200 ${
+        className={`fixed lg:static top-0 left-0 z-50 h-[100dvh] w-60 shrink-0 glass-sidebar border-r flex flex-col justify-between transition-transform duration-200 overflow-y-auto ${
           mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -638,15 +638,15 @@ export default function App() {
           </div>
         </header>
 
-        {/* ACTIVE TAB WORKSPACE (Hub stays compact; opened tabs scroll in full detail) */}
+        {/* ACTIVE TAB WORKSPACE (Scrollable on all screen sizes, including short laptops) */}
         <main
           ref={mainRef}
-          className={`flex-1 min-h-0 overflow-y-auto ${
-            activeTab === 'hub' ? 'lg:overflow-hidden p-3 sm:p-4' : 'p-5 sm:p-7'
+          className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain ${
+            activeTab === 'hub' ? 'p-3 sm:p-5' : 'p-5 sm:p-7'
           }`}
         >
           {activeTab === 'hub' ? (
-            <div className="h-full flex flex-col gap-3 min-h-0">
+            <div className="min-h-full flex flex-col gap-3">
               {/* Top Live Telemetry Summary Banner */}
               <div className="shrink-0 glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -684,7 +684,7 @@ export default function App() {
               </div>
 
               {/* 6-Tab Selection Grid */}
-              <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-3">
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-3 pb-2">
                 {moduleTabs.map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -699,7 +699,7 @@ export default function App() {
                           setActiveTab(tab.id);
                         }
                       }}
-                      className="w-full h-full min-w-0 glass-panel hover:bg-white/80 dark:hover:bg-white/10 hover:border-sky-400/70 dark:hover:border-sky-400/45 rounded-2xl p-4 grid grid-rows-[auto_1fr_auto] gap-2.5 text-left transition-all cursor-pointer group overflow-hidden"
+                      className="w-full h-full min-h-[170px] min-w-0 glass-panel hover:bg-white/80 dark:hover:bg-white/10 hover:border-sky-400/70 dark:hover:border-sky-400/45 rounded-2xl p-4 grid grid-rows-[auto_1fr_auto] gap-2.5 text-left transition-all cursor-pointer group"
                     >
                       <div className="w-full flex items-center justify-between gap-2 pb-2 border-b border-slate-300/60 dark:border-white/10">
                         <span className="text-xs font-mono font-semibold text-[#0284C7] dark:text-sky-400">

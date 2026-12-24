@@ -551,7 +551,7 @@ export const LandingCover: React.FC<LandingCoverProps> = ({
   }, []);
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col items-center justify-center glass-backdrop text-[#0F172A] dark:text-[#F1F5F9] px-6 relative">
+    <div className="min-h-[100dvh] overflow-x-hidden overflow-y-auto flex flex-col items-center justify-center glass-backdrop text-[#0F172A] dark:text-[#F1F5F9] px-6 py-16 relative">
       {/* Subtle Architectural Grid & Ambient Optical Refraction Glows */}
       <div className="pointer-events-none absolute inset-0 glass-grid-overlay" aria-hidden="true" />
       <div
