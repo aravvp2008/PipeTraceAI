@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { PipelineClassification, SensorReadings } from '../lib/pipelineClassifier';
+import {
+  PipelineClassification,
+  SensorReadings,
+  flowToPct,
+  pressureToPct,
+} from '../lib/pipelineClassifier';
 
 export interface TelemetrySample {
   timeLabel: string;
@@ -85,8 +90,8 @@ export const LiveTelemetryChart: React.FC<LiveTelemetryChartProps> = ({
 
         {inspectedSample && (
           <div className="text-xs font-mono text-[#334155] dark:text-[#CBD5E1] tabular-nums">
-            {inspectedSample.timeLabel} · Fin {inspectedSample.readings.fin.toFixed(1)} · Fout{' '}
-            {inspectedSample.readings.fout.toFixed(1)} L/m · P1 {inspectedSample.readings.p1.toFixed(2)} bar
+            {inspectedSample.timeLabel} · Fin {inspectedSample.readings.fin.toFixed(1)} ({Math.round(flowToPct(inspectedSample.readings.fin))}%) · Fout{' '}
+            {inspectedSample.readings.fout.toFixed(1)} L/m ({Math.round(flowToPct(inspectedSample.readings.fout))}%) · P1 {inspectedSample.readings.p1.toFixed(2)} bar ({Math.round(pressureToPct(inspectedSample.readings.p1))}%)
           </div>
         )}
       </div>
@@ -269,7 +274,7 @@ export const LiveTelemetryChart: React.FC<LiveTelemetryChartProps> = ({
       <div className="px-5 py-2 glass-bar border-t flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
         <span>Active Classifier: {classification.label}</span>
         <span className="tabular-nums">
-          Flow Loss (ΔQ): {classification.flowLoss.toFixed(2)} L/min · Total Drop: {classification.totalDrop.toFixed(2)} bar
+          Flow Loss (ΔQ): {classification.flowLoss.toFixed(2)} L/min ({classification.flowLossPct.toFixed(1)}%) · Total Drop: {classification.totalDrop.toFixed(2)} bar
         </span>
       </div>
     </div>

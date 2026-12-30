@@ -8,6 +8,22 @@ export interface SensorReadings {
   fout: number; // Outlet Flow Fout (0 - 20.0 L/min)
 }
 
+export const MAX_PRESSURE_BAR = 5.0;
+export const MAX_FLOW_LPM = 20.0;
+
+export function pressureToPct(bar: number): number {
+  return Math.max(0, Math.min(100, (bar / MAX_PRESSURE_BAR) * 100));
+}
+
+export function flowToPct(lpm: number): number {
+  return Math.max(0, Math.min(100, (lpm / MAX_FLOW_LPM) * 100));
+}
+
+export function calcFlowLossPct(fin: number, fout: number): number {
+  if (Math.abs(fin) < 0.05) return 0;
+  return ((fin - fout) / fin) * 100;
+}
+
 export interface PipelineClassification {
   state: PipelineStateCode;
   lcdLine1: string;
@@ -18,6 +34,7 @@ export interface PipelineClassification {
   category: 'normal' | 'leak' | 'blockage' | 'fault';
   severity: 'normal' | 'warning' | 'critical';
   flowLoss: number;
+  flowLossPct: number;
   drop1: number;
   drop2: number;
   totalDrop: number;
@@ -140,11 +157,12 @@ export function classifyPipeline(
 ): PipelineClassification {
   const { p1, p2, p3, fin, fout } = readings;
   const flowLoss = fin - fout;
+  const flowLossPct = calcFlowLossPct(fin, fout);
   const drop1 = p1 - p2;
   const drop2 = p2 - p3;
   const totalDrop = p1 - p3;
   const lcdLine2 = `In:${fin.toFixed(1)} Out:${fout.toFixed(1)}  `.slice(0, 16);
-  const flowSummary = `In: ${fin.toFixed(1)} L/m · Out: ${fout.toFixed(1)} L/m`;
+  const flowSummary = `In ${fin.toFixed(1)} (${Math.round(flowToPct(fin))}%) · Out ${fout.toFixed(1)} (${Math.round(flowToPct(fout))}%) L/m`;
   const thresholds = getEffectiveThresholds(config);
 
   // 1. Physics / Sensor Validity Check
@@ -159,6 +177,7 @@ export function classifyPipeline(
       category: 'fault',
       severity: 'warning',
       flowLoss,
+      flowLossPct,
       drop1,
       drop2,
       totalDrop,
@@ -184,12 +203,13 @@ export function classifyPipeline(
         category: 'leak',
         severity: 'critical',
         flowLoss,
+        flowLossPct,
         drop1,
         drop2,
         totalDrop,
         buzzerIntervalMs: 200,
         alertActive: true,
-        diagnosis: `Unaccounted volumetric loss of ${flowLoss.toFixed(2)} L/min (threshold > ${thresholds.leakFlowThreshold.toFixed(2)} L/min) with primary head drop across Section 1 (ΔP1 = ${drop1.toFixed(2)} bar ≥ ΔP2 = ${drop2.toFixed(2)} bar).`,
+        diagnosis: `Unaccounted volumetric loss of ${flowLoss.toFixed(2)} L/min (${flowLossPct.toFixed(1)}% of inlet; threshold > ${thresholds.leakFlowThreshold.toFixed(2)} L/min) with primary head drop across Section 1 (ΔP1 = ${drop1.toFixed(2)} bar ≥ ΔP2 = ${drop2.toFixed(2)} bar).`,
         recommendedAction:
           'Close upstream isolation valve ahead of P1, depressurize Section 1 span, and inspect flanged couplings.',
       };
@@ -205,12 +225,13 @@ export function classifyPipeline(
       category: 'leak',
       severity: 'critical',
       flowLoss,
+      flowLossPct,
       drop1,
       drop2,
       totalDrop,
       buzzerIntervalMs: 200,
       alertActive: true,
-      diagnosis: `Unaccounted volumetric loss of ${flowLoss.toFixed(2)} L/min (threshold > ${thresholds.leakFlowThreshold.toFixed(2)} L/min) with steeper hydraulic drop across Section 2 (ΔP2 = ${drop2.toFixed(2)} bar > ΔP1 = ${drop1.toFixed(2)} bar).`,
+      diagnosis: `Unaccounted volumetric loss of ${flowLoss.toFixed(2)} L/min (${flowLossPct.toFixed(1)}% of inlet; threshold > ${thresholds.leakFlowThreshold.toFixed(2)} L/min) with steeper hydraulic drop across Section 2 (ΔP2 = ${drop2.toFixed(2)} bar > ΔP1 = ${drop1.toFixed(2)} bar).`,
       recommendedAction:
         'Close mid-line isolation valve at P2, drain Section 2 span, and inspect downstream pipe wall integrity.',
     };
@@ -232,12 +253,13 @@ export function classifyPipeline(
       category: 'blockage',
       severity: 'warning',
       flowLoss,
+      flowLossPct,
       drop1,
       drop2,
       totalDrop,
       buzzerIntervalMs: 700,
       alertActive: true,
-      diagnosis: `Restricted volumetric flow (${fin.toFixed(2)} < ${thresholds.blockageFlowMax.toFixed(1)} L/min) paired with elevated total pressure loss (${totalDrop.toFixed(2)} > ${thresholds.blockageDropThreshold.toFixed(2)} bar for ${config.pipeLengthM.toFixed(1)} m pipe) without mass divergence.`,
+      diagnosis: `Restricted volumetric flow (${fin.toFixed(2)} L/min · ${Math.round(flowToPct(fin))}% capacity < ${thresholds.blockageFlowMax.toFixed(1)} L/min) paired with elevated total pressure loss (${totalDrop.toFixed(2)} > ${thresholds.blockageDropThreshold.toFixed(2)} bar for ${config.pipeLengthM.toFixed(1)} m pipe) without mass divergence.`,
       recommendedAction:
         'Initiate backflush cleaning cycle, inspect inline strainer, and clear sediment buildup in Section 1–2.',
     };
@@ -254,12 +276,13 @@ export function classifyPipeline(
     category: 'normal',
     severity: 'normal',
     flowLoss,
+    flowLossPct,
     drop1,
     drop2,
     totalDrop,
     buzzerIntervalMs: null,
     alertActive: false,
-    diagnosis: `Inlet and outlet mass flow balanced within ${thresholds.leakFlowThreshold.toFixed(2)} L/min tolerance; hydraulic pressure gradient across ${config.pipeLengthM.toFixed(1)} m pipe declines normally across P1, P2, and P3.`,
+    diagnosis: `Inlet and outlet mass flow balanced within ${thresholds.leakFlowThreshold.toFixed(2)} L/min tolerance (${flowLossPct.toFixed(1)}% variance); hydraulic pressure gradient across ${config.pipeLengthM.toFixed(1)} m pipe declines normally across P1, P2, and P3.`,
     recommendedAction: 'Continuous automated monitoring active. No maintenance intervention required.',
   };
 }

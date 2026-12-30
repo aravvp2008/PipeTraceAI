@@ -8,7 +8,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { AlertHistoryEntry } from '../lib/pipelineClassifier';
+import { AlertHistoryEntry, calcFlowLossPct, flowToPct } from '../lib/pipelineClassifier';
 
 interface AlertsHistoryViewProps {
   history: AlertHistoryEntry[];
@@ -67,6 +67,7 @@ export const AlertsHistoryView: React.FC<AlertsHistoryViewProps> = ({
       'F_in (L/min)',
       'F_out (L/min)',
       'Flow Loss (L/min)',
+      'Flow Loss (%)',
       'Drop1 (bar)',
       'Drop2 (bar)',
       'Source',
@@ -82,6 +83,7 @@ export const AlertsHistoryView: React.FC<AlertsHistoryViewProps> = ({
       e.readings.fin.toFixed(1),
       e.readings.fout.toFixed(1),
       e.flowLoss.toFixed(2),
+      calcFlowLossPct(e.readings.fin, e.readings.fout).toFixed(1),
       e.drop1.toFixed(2),
       e.drop2.toFixed(2),
       e.source,
@@ -315,7 +317,13 @@ export const AlertsHistoryView: React.FC<AlertsHistoryViewProps> = ({
                         {entry.readings.p3.toFixed(2)}
                       </td>
                       <td className="py-3 px-4 font-mono text-right text-[#0F172A] dark:text-[#E2E8F0] whitespace-nowrap tabular-nums">
-                        {entry.readings.fin.toFixed(1)} / {entry.readings.fout.toFixed(1)}
+                        <div>
+                          {entry.readings.fin.toFixed(1)} / {entry.readings.fout.toFixed(1)}
+                        </div>
+                        <div className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
+                          {Math.round(flowToPct(entry.readings.fin))}% /{' '}
+                          {Math.round(flowToPct(entry.readings.fout))}%
+                        </div>
                       </td>
                       <td
                         className={`py-3 px-4 font-mono text-right font-semibold whitespace-nowrap tabular-nums ${
@@ -324,7 +332,10 @@ export const AlertsHistoryView: React.FC<AlertsHistoryViewProps> = ({
                             : 'text-[#334155] dark:text-[#CBD5E1]'
                         }`}
                       >
-                        {entry.flowLoss.toFixed(2)}
+                        <div>{entry.flowLoss.toFixed(2)}</div>
+                        <div className="text-[10px] opacity-85">
+                          {calcFlowLossPct(entry.readings.fin, entry.readings.fout).toFixed(1)}%
+                        </div>
                       </td>
                       <td className="py-3 px-4 text-[#334155] dark:text-[#CBD5E1] min-w-[240px]">
                         {entry.diagnosis}

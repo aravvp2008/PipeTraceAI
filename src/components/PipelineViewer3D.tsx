@@ -23,6 +23,7 @@ import {
   DEFAULT_PIPE_CONFIG,
   PipeConfig,
   PipelineClassification,
+  flowToPct,
   SensorReadings,
   getEffectiveThresholds,
 } from '../lib/pipelineClassifier';
@@ -3126,7 +3127,7 @@ export const PipelineViewer3D: React.FC<PipelineViewer3DProps> = ({
       id: 'F_IN',
       partId: 'fin',
       title: 'F_in',
-      value: `${readings.fin.toFixed(1)} L/m`,
+      value: `${readings.fin.toFixed(1)} L/m (${Math.round(flowToPct(readings.fin))}%)`,
       alert: classification.state === 4 && readings.fin === 0 && readings.fout > 0.5,
     },
     {
@@ -3168,7 +3169,7 @@ export const PipelineViewer3D: React.FC<PipelineViewer3DProps> = ({
       id: 'F_OUT',
       partId: 'fout',
       title: 'F_out',
-      value: `${readings.fout.toFixed(1)} L/m`,
+      value: `${readings.fout.toFixed(1)} L/m (${Math.round(flowToPct(readings.fout))}%)`,
       alert: classification.state === 4 && readings.fout - readings.fin > 0.5,
     },
     {
@@ -3441,7 +3442,7 @@ export const PipelineViewer3D: React.FC<PipelineViewer3DProps> = ({
                 <span>Live 3D Monitoring</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
-                  ΔQ {classification.flowLoss.toFixed(2)} L/m
+                  ΔQ {classification.flowLoss.toFixed(2)} L/m ({classification.flowLossPct.toFixed(1)}%)
                 </span>
               </div>
               {isSirenActive && (

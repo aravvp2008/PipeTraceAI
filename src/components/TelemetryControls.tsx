@@ -15,7 +15,9 @@ import {
   PipelineClassification,
   SCENARIO_PRESETS,
   SensorReadings,
+  flowToPct,
   getEffectiveThresholds,
+  pressureToPct,
 } from '../lib/pipelineClassifier';
 
 interface TelemetryControlsProps {
@@ -401,10 +403,13 @@ export const TelemetryControls: React.FC<TelemetryControlsProps> = ({
                 >
                   {cfg.label}
                 </label>
-                <span className="text-xs font-mono font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
+                <span className="text-xs font-mono font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums text-right">
                   {val.toFixed(cfg.step < 0.1 ? 2 : 1)}{' '}
                   <span className="text-[11px] font-normal text-[#475569] dark:text-[#94A3B8]">
                     {cfg.unit}
+                  </span>
+                  <span className="ml-1 text-[10px] font-semibold text-[#0284C7] dark:text-sky-400">
+                    {Math.round(cfg.unit === 'bar' ? pressureToPct(val) : flowToPct(val))}%
                   </span>
                 </span>
               </div>
@@ -472,7 +477,9 @@ export const TelemetryControls: React.FC<TelemetryControlsProps> = ({
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[#475569] dark:text-[#94A3B8] tabular-nums">
-              <span>ΔQ: {classification.flowLoss.toFixed(2)} L/m</span>
+              <span>
+                ΔQ: {classification.flowLoss.toFixed(2)} L/m ({classification.flowLossPct.toFixed(1)}%)
+              </span>
               <span>ΔP1: {classification.drop1.toFixed(2)} bar</span>
               <span>ΔP2: {classification.drop2.toFixed(2)} bar</span>
               <span>Total Drop: {classification.totalDrop.toFixed(2)} bar</span>

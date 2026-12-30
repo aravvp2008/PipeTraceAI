@@ -39,6 +39,7 @@ import {
   SensorReadings,
   classifyPipeline,
   createHistoryEntry,
+  flowToPct,
 } from './lib/pipelineClassifier';
 import { SirenAlarmType, useSirenAlarm } from './lib/useSirenAlarm';
 
@@ -358,7 +359,7 @@ export default function App() {
       label: '2D System Diagnosis',
       summary:
         'Contains the live 2D pipe schematic, 500 ms telemetry simulation, fault presets, sensor sliders, LCD status, buzzer alarm, and trend graphs.',
-      metric: `ΔQ ${classification.flowLoss.toFixed(2)} L/min`,
+      metric: `ΔQ ${classification.flowLoss.toFixed(2)} L/min (${classification.flowLossPct.toFixed(1)}%)`,
       icon: Activity,
     },
     {
@@ -678,7 +679,7 @@ export default function App() {
                     {liveReadings.p3.toFixed(2)} bar
                   </div>
                   <div className="glass-subcard rounded-lg px-2.5 py-1 text-[#0F172A] dark:text-[#E2E8F0] whitespace-nowrap">
-                    In {liveReadings.fin.toFixed(1)} · Out {liveReadings.fout.toFixed(1)} L/m
+                    In {liveReadings.fin.toFixed(1)} ({Math.round(flowToPct(liveReadings.fin))}%) · Out {liveReadings.fout.toFixed(1)} ({Math.round(flowToPct(liveReadings.fout))}%) L/m
                   </div>
                 </div>
               </div>
@@ -753,7 +754,7 @@ export default function App() {
                     <div className="font-mono text-xs glass-subcard rounded-xl px-3.5 py-2 text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
                       <div>Active Classification: {classification.label}</div>
                       <div className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
-                        ΔQ {classification.flowLoss.toFixed(2)} L/min · Total Drop{' '}
+                        ΔQ {classification.flowLoss.toFixed(2)} L/min ({classification.flowLossPct.toFixed(1)}%) · Total Drop{' '}
                         {classification.totalDrop.toFixed(2)} bar
                       </div>
                     </div>

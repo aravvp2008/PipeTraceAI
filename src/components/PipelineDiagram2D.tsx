@@ -13,6 +13,7 @@ import {
   PipeConfig,
   PipelineClassification,
   SensorReadings,
+  flowToPct,
   getEffectiveThresholds,
 } from '../lib/pipelineClassifier';
 
@@ -574,9 +575,9 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
                 strokeDasharray="4 4"
               />
               <rect
-                x="-66"
+                x="-92"
                 y="60"
-                width="132"
+                width="184"
                 height="22"
                 rx="3"
                 fill={isDark ? '#450A0A' : '#FEF2F2'}
@@ -592,7 +593,7 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
                 fontWeight="600"
                 fill={isDark ? '#FECACA' : '#B91C1C'}
               >
-                LEAK LOSS: {flowLoss.toFixed(2)} L/m
+                LEAK LOSS: {flowLoss.toFixed(2)} L/m ({classification.flowLossPct.toFixed(1)}%)
               </text>
             </g>
           )}
@@ -642,17 +643,17 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
               Inlet Flow (F_in)
             </text>
             <rect
-              x="-34"
+              x="-38"
               y="42"
-              width="68"
-              height="22"
-              rx="2"
+              width="76"
+              height="34"
+              rx="3"
               fill={isDark ? '#0F172A' : '#1A2230'}
               stroke={isDark ? '#334155' : 'none'}
             />
             <text
               x="0"
-              y="57"
+              y="56"
               textAnchor="middle"
               className="font-mono"
               fontSize="11"
@@ -660,6 +661,17 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
               fill="#FFFFFF"
             >
               {fin.toFixed(1)} L/m
+            </text>
+            <text
+              x="0"
+              y="69"
+              textAnchor="middle"
+              className="font-mono"
+              fontSize="9.5"
+              fontWeight="600"
+              fill="#7DD3FC"
+            >
+              {Math.round(flowToPct(fin))}% cap
             </text>
           </g>
 
@@ -801,17 +813,17 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
               Outlet Flow (F_out)
             </text>
             <rect
-              x="-34"
+              x="-38"
               y="42"
-              width="68"
-              height="22"
-              rx="2"
+              width="76"
+              height="34"
+              rx="3"
               fill={isDark ? '#0F172A' : '#1A2230'}
               stroke={isDark ? '#334155' : 'none'}
             />
             <text
               x="0"
-              y="57"
+              y="56"
               textAnchor="middle"
               className="font-mono"
               fontSize="11"
@@ -819,6 +831,17 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
               fill="#FFFFFF"
             >
               {fout.toFixed(1)} L/m
+            </text>
+            <text
+              x="0"
+              y="69"
+              textAnchor="middle"
+              className="font-mono"
+              fontSize="9.5"
+              fontWeight="600"
+              fill="#7DD3FC"
+            >
+              {Math.round(flowToPct(fout))}% cap
             </text>
           </g>
 
@@ -941,7 +964,7 @@ export const PipelineDiagram2D: React.FC<PipelineDiagram2DProps> = ({
                     : '#047857'
               }
             >
-              ΔQ = {(fin - fout).toFixed(2)} L/min
+              ΔQ = {(fin - fout).toFixed(2)} L/min ({classification.flowLossPct.toFixed(1)}%)
             </text>
           </g>
 
